@@ -1,0 +1,711 @@
+plugins {
+    id 'java'
+}
+
+group   = project.properties['project.group']
+version = project.properties['project.version']
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly "jakarta.platform:jakarta.jakartaee-web-api:${project.properties['version.jakartaee']}"
+    compileOnly "jakarta.enterprise:jakarta.enterprise.cdi-api:${project.properties['version.cdi']}"
+    compileOnly "jakarta.validation:jakarta.validation-api:${project.properties['version.validation']}"
+    compileOnly "jakarta.ejb:jakarta.ejb-api:${project.properties['version.ejb']}"
+    compileOnly "jakarta.faces:jakarta.faces-api:${project.properties['version.faces']}"
+    compileOnly "jakarta.servlet:jakarta.servlet-api:${project.properties['version.servlet']}"
+    compileOnly "jakarta.persistence:jakarta.persistence-api:${project.properties['version.persistence']}"
+    compileOnly "jakarta.json:jakarta.json-api:${project.properties['version.json']}"
+    compileOnly "jakarta.json.bind:jakarta.json.bind-api:${project.properties['version.jsonbind']}"
+    compileOnly "org.projectlombok:lombok:${project.properties['version.lombok']}"
+    annotationProcessor "org.projectlombok:lombok:${project.properties['version.lombok']}"
+    implementation "ch.qos.logback:logback-classic:${project.properties['version.logback']}"
+    implementation "org.primefaces:primefaces:${project.properties['version.primefaces']}:jakarta"
+    implementation "org.webjars:font-awesome:${project.properties['version.fontawesome']}"
+    implementation "org.ocpsoft.rewrite:rewrite-integration-faces:${project.properties['version.rewrite']}"
+    implementation "com.google.code.gson:gson:${project.properties['version.gson']}"
+    implementation "org.ocpsoft.rewrite:rewrite-servlet:${project.properties['version.rewrite']}"
+    implementation "org.ocpsoft.rewrite:rewrite-config-prettyfaces:${project.properties['version.rewrite']}"
+    compileOnly "org.hibernate:hibernate-core:${project.properties['version.hibernate']}"
+
+    testImplementation "org.junit.jupiter:junit-jupiter-api:${project.properties['version.junit']}"
+    testRuntimeOnly    "org.junit.jupiter:junit-jupiter-engine:${project.properties['version.junit']}"
+    testRuntimeOnly    "org.junit.platform:junit-platform-console-standalone:${project.properties['version.junit.launcher']}"
+}
+
+def srcMain      = project.properties['dir.src.main']
+def srcTest      = project.properties['dir.src.test']
+def dirClasses   = project.properties['dir.classes']
+def dirClassTest = project.properties['dir.classes.test']
+def dirLibs      = project.properties['dir.libs']
+def dirDocs      = project.properties['dir.docs']
+def dirReports   = project.properties['dir.reports']
+def dirTmp       = project.properties['dir.tmp']
+def dirBuild     = project.properties['dir.build']
+def jarName      = project.properties['jar.name']
+def mainClass    = project.properties['jar.mainClass']
+def altJarName   = project.properties['alt.jar.name']
+def altOldClass  = project.properties['alt.oldClassName']
+def altNewClass  = project.properties['alt.newClassName']
+def altOldMethod = project.properties['alt.oldMethodName']
+def altNewMethod = project.properties['alt.newMethodName']
+def musicFile    = project.properties['music.file']
+def svnUrl       = project.properties['svn.url']
+
+
+
+def getLombokJar = {
+    configurations.compileClasspath.find { it.name.contains('lombok') }?.absolutePath ?: ''
+}
+
+def getCompileClasspath = {
+    configurations.compileClasspath
+        .collect { it.absolutePath }
+        .join(File.pathSeparator)
+}
+
+def getTestCompileClasspath = {
+    ([file(dirClasses).absolutePath] +
+     configurations.testRuntimeClasspath.collect { it.absolutePath })
+        .join(File.pathSeparator)
+}
+
+def getTestRunClasspath = {
+    ([file(dirClasses).absolutePath,
+      file(dirClassTest).absolutePath] +
+     configurations.testRuntimeClasspath.collect { it.absolutePath })
+        .join(File.pathSeparator)
+}
+
+
+// ---------- вспомогательные методы ----------
+
+ext.compileJavaSources = { String sourceDir, String destDir, String classpath, String sourceVer, String targetVer, String encoding, String processorPath = null ->
+    def compiler = javax.tools.ToolProvider.getSystemJavaCompiler()
+    if (compiler == null) {
+        throw new GradleException('Java compiler not found')
+    }
+
+    def srcFiles = fileTree(sourceDir) { include '**/*.java' }.files
+    if (srcFiles.isEmpty()) {
+        return 0
+    }
+
+    file(destDir).mkdirs()
+
+    def fileManager = compiler.getStandardFileManager(null, null, java.nio.charset.Charset.forName(encoding))
+    def compilationUnits = fileManager.getJavaFileObjectsFromFiles(srcFiles as List)
+
+    def options = [
+        '-d', destDir,
+        '-cp', classpath,
+        '-source', sourceVer,
+        '-target', targetVer,
+        '-encoding', encoding
+    ]
+    if (processorPath) {
+        options += ['-processorpath', processorPath]
+    }
+
+    def diagnostics = new javax.tools.DiagnosticCollector<javax.tools.JavaFileObject>()
+    def task = compiler.getTask(null, fileManager, diagnostics, options, null, compilationUnits)
+    def success = task.call()
+    fileManager.close()
+
+    if (!success) {
+        diagnostics.diagnostics.each { d ->
+            println "${d.kind}: ${d.message(java.util.Locale.getDefault())} at line ${d.lineNumber} in ${d.source?.name}"
+        }
+        throw new GradleException('Compilation failed')
+    }
+    return srcFiles.size()
+}
+
+
+//  1. compile
+
+task compile {
+    description = 'Компилирует исходные коды проекта'
+    group       = 'Сборка'
+
+    doLast {
+        println '[compile] Компиляция исходных кодов'
+
+        def count = compileJavaSources(
+            file(srcMain).absolutePath,
+            file(dirClasses).absolutePath,
+            getCompileClasspath(),
+            project.properties['java.sourceCompatibility'],
+            project.properties['java.targetCompatibility'],
+            project.properties['java.encoding'],
+            getLombokJar() ?: null
+        )
+
+        println "[compile] Скомпилировано файлов: ${count}"
+        println '[compile] Завершено.'
+    }
+}
+
+
+//  2. build (dependsOn compile)
+
+task buildJar {
+    description = 'Компилирует проект и упаковывает в jar-архив'
+    group       = 'Сборка'
+    dependsOn compile
+
+    doLast {
+        println '[build] Упаковка в jar-архив'
+
+        file(dirLibs).mkdirs()
+        file(dirTmp).mkdirs()
+
+        def manifestFile = file("${dirTmp}/MANIFEST.MF")
+        manifestFile.text = """\
+Manifest-Version: 1.0
+Main-Class: ${mainClass}
+Implementation-Title: ${project.properties['project.artifactId']}
+Implementation-Version: ${version}
+Built-By: ${System.getProperty('user.name')}
+Build-Jdk: ${System.getProperty('java.version')}
+Created-By: Gradle (custom build script)
+""".stripIndent()
+
+        def warFile   = file("${dirLibs}/${jarName}-${version}.war")
+        def webappDir = file(project.properties['dir.webapp'])
+
+        def manifest = new java.util.jar.Manifest()
+        manifestFile.withInputStream { manifest.read(it) }
+
+        def jos = new java.util.jar.JarOutputStream(new FileOutputStream(warFile), manifest)
+
+        // WEB-INF/web.xml
+        def webXml = new File(webappDir, 'WEB-INF/web.xml')
+        if (webXml.exists()) {
+            jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/web.xml'))
+            webXml.withInputStream { jos << it }
+            jos.closeEntry()
+        }
+
+        // classes
+        file(dirClasses).eachFileRecurse { f ->
+            if (f.isFile()) {
+                def rel = file(dirClasses).toURI().relativize(f.toURI()).path
+                jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/classes/' + rel))
+                f.withInputStream { jos << it }
+                jos.closeEntry()
+            }
+        }
+
+        // resources
+        def resourcesDir = file(project.properties['dir.resources'])
+        if (resourcesDir.exists()) {
+            resourcesDir.eachFileRecurse { f ->
+                if (f.isFile()) {
+                    def rel = resourcesDir.toURI().relativize(f.toURI()).path
+                    jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/classes/' + rel))
+                    f.withInputStream { jos << it }
+                    jos.closeEntry()
+                }
+            }
+        }
+
+        // runtime libs
+        configurations.runtimeClasspath.each { jar ->
+            jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/lib/' + jar.name))
+            jar.withInputStream { jos << it }
+            jos.closeEntry()
+        }
+
+        // webapp content (excluding WEB-INF/web.xml)
+        webappDir.eachFileRecurse { f ->
+            if (f.isFile()) {
+                def rel = webappDir.toURI().relativize(f.toURI()).path
+                if (rel == 'WEB-INF/web.xml') return
+                jos.putNextEntry(new java.util.zip.ZipEntry(rel))
+                f.withInputStream { jos << it }
+                jos.closeEntry()
+            }
+        }
+
+        jos.close()
+
+        println "[build] Создан архив: ${warFile.absolutePath}"
+        println '[build] Завершено.'
+    }
+}
+
+
+//  3. clean
+
+task cleanBuild {
+    description = 'Удаляет скомпилированные классы и временные файлы'
+    group       = 'Сборка'
+
+    doLast {
+        println '[clean] Удаление артефактов сборки'
+
+        def buildDir = file(dirBuild)
+        if (buildDir.exists()) {
+            buildDir.deleteDir()
+            println "[clean] Удалена директория: ${dirBuild}"
+        } else {
+            println '[clean] Директория сборки отсутствует — нечего удалять.'
+        }
+
+        println '[clean] Завершено.'
+    }
+}
+
+//  4. test (dependsOn build)
+
+task testJUnit {
+    description = 'Запускает JUnit 5 тесты проекта'
+    group       = 'Проверка'
+    dependsOn buildJar
+
+    doLast {
+        println '[test] Компиляция тестов'
+
+        file(dirClassTest).mkdirs()
+        file(dirReports).mkdirs()
+
+        def testSrcFiles = fileTree(srcTest) { include '**/*.java' }.files
+        if (testSrcFiles.isEmpty()) {
+            println '[test] Нет тестовых файлов — пропускаем.'
+            return
+        }
+
+        ant.javac(
+            srcdir           : srcTest,
+            destdir          : dirClassTest,
+            classpath        : getTestCompileClasspath(),
+            source           : project.properties['java.sourceCompatibility'],
+            target           : project.properties['java.targetCompatibility'],
+            encoding         : project.properties['java.encoding'],
+            includeantruntime: 'false',
+            fork             : 'false'
+        )
+
+        println '[test] Запуск тестов JUnit 5'
+
+        def launcher = configurations.testRuntimeClasspath.find {
+            it.name.contains('junit-platform-console-standalone')
+        }
+
+        if (launcher == null) {
+            throw new GradleException(
+                '[test] junit-platform-console-standalone не найден в зависимостях!'
+            )
+        }
+
+        ant.java(
+            classname      : 'org.junit.platform.console.ConsoleLauncher',
+            fork           : 'false',
+            failonerror    : 'false',
+            resultproperty : 'junit.exit.code'
+        ) {
+	    classpath {
+		pathelement(location: launcher.absolutePath)
+		pathelement(path: getTestRunClasspath())
+	    }
+            arg(value: '--scan-class-path')
+            arg(value: file(dirClassTest).absolutePath)
+            arg(value: '--reports-dir')
+            arg(value: dirReports)
+            arg(value: '--details')
+            arg(value: 'tree')
+        }
+
+        def exitCode = ant.project.getProperty('junit.exit.code')
+        println "[test] Код возврата JUnit: ${exitCode}"
+        println "[test] XML-отчёты сохранены в: ${dirReports}"
+
+        if (exitCode != '0') {
+            println '[test] ВНИМАНИЕ: некоторые тесты не прошли!'
+        } else {
+            println '[test] Все тесты прошли успешно.'
+        }
+    }
+}
+
+
+//  5. music (dependsOn build)
+
+task music {
+    description = 'Воспроизводит музыку по завершению сборки'
+    group       = 'Прочее'
+    dependsOn buildJar
+
+    doLast {
+        println '[music] Воспроизведение музыки'
+
+        def mf = project.properties['music.file']
+
+        if (mf && !mf.trim().isEmpty() && file(mf).exists()) {
+            def os = System.getProperty('os.name').toLowerCase()
+            def pb
+            if (os.contains('win')) {
+                pb = new ProcessBuilder('powershell', '-c',
+                    "(New-Object Media.SoundPlayer '${file(mf).absolutePath}').PlaySync()")
+            } else if (os.contains('mac')) {
+                pb = new ProcessBuilder('afplay', file(mf).absolutePath)
+            } else {
+                pb = new ProcessBuilder('aplay', file(mf).absolutePath)
+            }
+            pb.inheritIO()
+            def process = pb.start()
+            process.waitFor()
+            println "[music] Воспроизведён файл: ${mf}"
+        } else {
+            print('\u0007')
+            println '[music] Воспроизведён системный сигнал (ASCII BEL).'
+            println '[music] Чтобы указать файл — задайте music.file в gradle.properties.'
+        }
+
+        println '[music] Завершено.'
+    }
+}
+
+
+//  6. doc (dependsOn build)
+
+task doc {
+    description = 'Генерирует Javadoc и добавляет MD5/SHA-1 в MANIFEST'
+    group       = 'Документация'
+    dependsOn buildJar
+
+    doLast {
+        println '[doc] Генерация Javadoc'
+
+        file(dirDocs).mkdirs()
+
+        def javadocExe = (System.getProperty('java.home') + '/bin/javadoc').toString()
+
+        // Явно типизированный список String — избегаем GString и ArrayStoreException
+        List<String> args = new ArrayList<String>()
+        args.add(javadocExe)
+        args.add('-sourcepath')
+        args.add(file(srcMain).absolutePath.toString())
+        args.add('-d')
+        args.add(file(dirDocs).absolutePath.toString())
+        args.add('-classpath')
+        args.add(getCompileClasspath().toString())
+        args.add('-author')
+        args.add('-version')
+        args.add('-windowtitle')
+        args.add("${project.properties['project.artifactId']} ${version} API".toString())
+        args.add('-encoding')
+        args.add(project.properties['java.encoding'].toString())
+        args.add('-charset')
+        args.add(project.properties['java.encoding'].toString())
+        args.add('-private')
+        args.add('-Xdoclint:none')
+
+        def srcFiles = fileTree(srcMain) { include '**/*.java' }.files
+        srcFiles.each { args.add(it.absolutePath.toString()) }
+
+        def pb = new ProcessBuilder(args)
+        pb.inheritIO()
+        def process = pb.start()
+        def javadocExit = process.waitFor()
+        if (javadocExit != 0) {
+            throw new GradleException("[doc] Javadoc завершился с кодом ${javadocExit}")
+        }
+
+        println "[doc] Javadoc сгенерирован в: ${dirDocs}"
+
+        println '[doc] Подсчёт контрольных сумм'
+
+        def classFiles = fileTree(dirClasses) { include '**/*.class' }.files
+        def md5List  = new StringBuilder()
+        def sha1List = new StringBuilder()
+
+        classFiles.each { f ->
+            def md5Digest  = java.security.MessageDigest.getInstance('MD5')
+            def sha1Digest = java.security.MessageDigest.getInstance('SHA-1')
+            f.withInputStream { stream ->
+                def buffer = new byte[8192]
+                def read
+                while ((read = stream.read(buffer)) != -1) {
+                    md5Digest.update(buffer, 0, read)
+                    sha1Digest.update(buffer, 0, read)
+                }
+            }
+            def md5Hex  = md5Digest.digest().collect  { String.format('%02x', it) }.join('')
+            def sha1Hex = sha1Digest.digest().collect { String.format('%02x', it) }.join('')
+            md5List.append("${f.name}=${md5Hex} ")
+            sha1List.append("${f.name}=${sha1Hex} ")
+        }
+
+        // Обновлённый MANIFEST с контрольными суммами
+        def docManifest = file("${dirTmp}/MANIFEST-doc.MF")
+        docManifest.text = """\
+Manifest-Version: 1.0
+Main-Class: ${mainClass}
+Implementation-Title: ${project.properties['project.artifactId']}
+Implementation-Version: ${version}
+Built-By: ${System.getProperty('user.name')}
+Build-Jdk: ${System.getProperty('java.version')}
+Created-By: Gradle (custom build script)
+Class-MD5-Checksums: ${md5List.toString().trim()}
+Class-SHA1-Checksums: ${sha1List.toString().trim()}
+""".stripIndent()
+
+        // Переупаковываем jar с новым MANIFEST и javadoc
+        def docJar    = file("${dirLibs}/${jarName}-${version}-doc.war")
+        def webappDir = file(project.properties['dir.webapp'])
+
+        def manifest = new java.util.jar.Manifest()
+        docManifest.withInputStream { manifest.read(it) }
+
+        def jos = new java.util.jar.JarOutputStream(new FileOutputStream(docJar), manifest)
+
+        // WEB-INF/web.xml
+        def webXml = new File(webappDir, 'WEB-INF/web.xml')
+        if (webXml.exists()) {
+            jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/web.xml'))
+            webXml.withInputStream { jos << it }
+            jos.closeEntry()
+        }
+
+        // classes
+        file(dirClasses).eachFileRecurse { f ->
+            if (f.isFile()) {
+                def rel = file(dirClasses).toURI().relativize(f.toURI()).path
+                jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/classes/' + rel))
+                f.withInputStream { jos << it }
+                jos.closeEntry()
+            }
+        }
+
+        // resources
+        def resourcesDir = file(project.properties['dir.resources'])
+        if (resourcesDir.exists()) {
+            resourcesDir.eachFileRecurse { f ->
+                if (f.isFile()) {
+                    def rel = resourcesDir.toURI().relativize(f.toURI()).path
+                    jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/classes/' + rel))
+                    f.withInputStream { jos << it }
+                    jos.closeEntry()
+                }
+            }
+        }
+
+        // runtime libs
+        configurations.runtimeClasspath.each { jar ->
+            jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/lib/' + jar.name))
+            jar.withInputStream { jos << it }
+            jos.closeEntry()
+        }
+
+        // webapp content
+        webappDir.eachFileRecurse { f ->
+            if (f.isFile()) {
+                def rel = webappDir.toURI().relativize(f.toURI()).path
+                if (rel == 'WEB-INF/web.xml') return
+                jos.putNextEntry(new java.util.zip.ZipEntry(rel))
+                f.withInputStream { jos << it }
+                jos.closeEntry()
+            }
+        }
+
+        // javadoc
+        file(dirDocs).eachFileRecurse { f ->
+            if (f.isFile()) {
+                def rel = file(dirDocs).toURI().relativize(f.toURI()).path
+                jos.putNextEntry(new java.util.zip.ZipEntry('javadoc/' + rel))
+                f.withInputStream { jos << it }
+                jos.closeEntry()
+            }
+        }
+
+        jos.close()
+
+        println "[doc] Создан архив с Javadoc и контрольными суммами: ${docJar.absolutePath}"
+        println '[doc] Завершено.'
+    }
+}
+
+
+//  7. alt
+
+task alt {
+    description = 'Создаёт альтернативную версию с переименованными классами'
+    group       = 'Сборка'
+    dependsOn buildJar
+
+    doLast {
+        println '[alt] Создание альтернативной версии'
+
+        def altSrcDir   = file("${dirBuild}/alt-src")
+        def altClassDir = file("${dirBuild}/alt-classes")
+        altSrcDir.mkdirs()
+        altClassDir.mkdirs()
+        file(dirLibs).mkdirs()
+        file(dirTmp).mkdirs()
+
+        // Копирование исходников
+        file(srcMain).eachFileRecurse { f ->
+            if (f.isFile()) {
+                def target = new File(altSrcDir, file(srcMain).toURI().relativize(f.toURI()).path)
+                target.parentFile.mkdirs()
+                target.bytes = f.bytes
+            }
+        }
+
+        println "[alt] Замена класса: '${altOldClass}' -> '${altNewClass}'"
+        altSrcDir.eachFileRecurse { f ->
+            if (f.name.endsWith('.java')) {
+                def text = f.getText(project.properties['java.encoding'])
+                def newText = text.replaceAll(altOldClass, altNewClass)
+                f.setText(newText, project.properties['java.encoding'])
+            }
+        }
+
+        println "[alt] Замена метода: '${altOldMethod}' -> '${altNewMethod}'"
+        altSrcDir.eachFileRecurse { f ->
+            if (f.name.endsWith('.java')) {
+                def text = f.getText(project.properties['java.encoding'])
+                def newText = text.replaceAll(altOldMethod, altNewMethod)
+                f.setText(newText, project.properties['java.encoding'])
+            }
+        }
+
+        def oldFile = new File(altSrcDir, "app/lab03/process/${altOldClass}.java")
+        def newFile = new File(altSrcDir, "app/lab03/process/${altNewClass}.java")
+        if (oldFile.exists()) {
+            oldFile.renameTo(newFile)
+            println "[alt] Переименован файл: ${altOldClass}.java -> ${altNewClass}.java"
+        }
+
+        println '[alt] Компиляция альтернативных исходников'
+
+        compileJavaSources(
+            altSrcDir.absolutePath,
+            altClassDir.absolutePath,
+            getCompileClasspath(),
+            project.properties['java.sourceCompatibility'],
+            project.properties['java.targetCompatibility'],
+            project.properties['java.encoding'],
+            getLombokJar() ?: null
+        )
+
+        def altManifest = file("${dirTmp}/MANIFEST-alt.MF")
+        altManifest.text = """\
+Manifest-Version: 1.0
+Main-Class: ${mainClass.replace(altOldClass, altNewClass)}
+Implementation-Title: ${project.properties['project.artifactId']}-alt
+Implementation-Version: ${version}
+Built-By: ${System.getProperty('user.name')}
+Build-Jdk: ${System.getProperty('java.version')}
+Created-By: Gradle (custom build script - alt variant)
+""".stripIndent()
+
+        def altJar    = file("${dirLibs}/${altJarName}-${version}.war")
+        def webappDir = file(project.properties['dir.webapp'])
+
+        def manifest = new java.util.jar.Manifest()
+        altManifest.withInputStream { manifest.read(it) }
+
+        def jos = new java.util.jar.JarOutputStream(new FileOutputStream(altJar), manifest)
+
+        // WEB-INF/web.xml
+        def webXml = new File(webappDir, 'WEB-INF/web.xml')
+        if (webXml.exists()) {
+            jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/web.xml'))
+            webXml.withInputStream { jos << it }
+            jos.closeEntry()
+        }
+
+        // alt classes
+        altClassDir.eachFileRecurse { f ->
+            if (f.isFile()) {
+                def rel = altClassDir.toURI().relativize(f.toURI()).path
+                jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/classes/' + rel))
+                f.withInputStream { jos << it }
+                jos.closeEntry()
+            }
+        }
+
+        // resources
+        def resourcesDir = file(project.properties['dir.resources'])
+        if (resourcesDir.exists()) {
+            resourcesDir.eachFileRecurse { f ->
+                if (f.isFile()) {
+                    def rel = resourcesDir.toURI().relativize(f.toURI()).path
+                    jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/classes/' + rel))
+                    f.withInputStream { jos << it }
+                    jos.closeEntry()
+                }
+            }
+        }
+
+        // runtime libs
+        configurations.runtimeClasspath.each { jar ->
+            jos.putNextEntry(new java.util.zip.ZipEntry('WEB-INF/lib/' + jar.name))
+            jar.withInputStream { jos << it }
+            jos.closeEntry()
+        }
+
+        // webapp content
+        webappDir.eachFileRecurse { f ->
+            if (f.isFile()) {
+                def rel = webappDir.toURI().relativize(f.toURI()).path
+                if (rel == 'WEB-INF/web.xml') return
+                jos.putNextEntry(new java.util.zip.ZipEntry(rel))
+                f.withInputStream { jos << it }
+                jos.closeEntry()
+            }
+        }
+
+        jos.close()
+
+        println "[alt] Создан архив: ${altJar.absolutePath}"
+        println '[alt] Завершено.'
+    }
+}
+
+
+//  8. report (dependsOn test)
+
+task report {
+    description = 'Сохраняет JUnit XML-отчёт в SVN и выполняет commit'
+    group       = 'Проверка'
+    dependsOn testJUnit
+
+    doLast {
+        println '[report] Сохранение отчёта в SVN'
+
+        def reportsDir = file(dirReports)
+        def xmlReports = fileTree(reportsDir) { include '**/*.xml' }.files
+
+        if (xmlReports.isEmpty()) {
+            println '[report] XML-отчёты не найдены.'
+            return
+        }
+
+        if (!svnUrl || svnUrl.trim().isEmpty()) {
+            println '[report] svn.url не задан в gradle.properties — пропускаем SVN.'
+            println "[report] Отчёты находятся в: ${reportsDir.absolutePath}"
+            return
+        }
+
+        def pbAdd = new ProcessBuilder('svn', 'add', '--force', reportsDir.absolutePath)
+        pbAdd.inheritIO()
+        def procAdd = pbAdd.start()
+        procAdd.waitFor()
+
+        def pbCommit = new ProcessBuilder('svn', 'commit',
+            '-m', "JUnit report: ${project.properties['project.artifactId']} v${version}",
+            file(dirBuild).absolutePath)
+        pbCommit.inheritIO()
+        def procCommit = pbCommit.start()
+        procCommit.waitFor()
+
+        println "[report] Коммит выполнен в: ${svnUrl}"
+        println '[report] Завершено.'
+    }
+}

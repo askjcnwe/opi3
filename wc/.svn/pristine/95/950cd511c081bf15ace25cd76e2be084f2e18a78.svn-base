@@ -1,0 +1,258 @@
+package app.lab03.process;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Тесты для класса MathematicalCalculations.
+ *
+ * Область состоит из трёх частей:
+ *  1. Четверть круга (IV квадрант, x>=0, y<=0): x²+y² <= (R/2)²
+ *  2. Треугольник    (III квадрант, x<=0, y<=0): y >= -x/2 - R/2
+ *  3. Прямоугольник  (II  квадрант, x<=0, y>=0): x >= -R и y <= R/2
+ */
+@DisplayName("Тесты проверки попадания точки в область")
+class MathematicalCalculationsTest {
+
+    private MathematicalCalculations calc;
+
+    @BeforeEach
+    void setUp() {
+        calc = new MathematicalCalculations();
+    }
+
+    // -------------------------------------------------------------------------
+    // Четверть круга: IV квадрант (x >= 0, y <= 0)
+    // Условие: x² + y² <= (R/2)²
+    // При R=2: радиус окружности = 1, т.е. x²+y² <= 1
+    // -------------------------------------------------------------------------
+    @Nested
+    @DisplayName("Четверть круга (x >= 0, y <= 0)")
+    class QuarterCircleTests {
+
+        @Test
+        @DisplayName("Центр — попадание")
+        void origin_hit() {
+            assertTrue(calc.ifHits(0f, 0f, 2f));
+        }
+
+        @Test
+        @DisplayName("Внутри — попадание")
+        void inside_hit() {
+            // (0.5)²+(0.5)² = 0.5 <= 1
+            assertTrue(calc.ifHits(0.5f, -0.5f, 2f));
+        }
+
+        @Test
+        @DisplayName("На границе дуги — попадание")
+        void onArcBoundary_hit() {
+            // x=1, y=0 => 1+0 == 1 — ровно на границе
+            assertTrue(calc.ifHits(1f, 0f, 2f));
+        }
+
+        @Test
+        @DisplayName("Снаружи дуги — промах")
+        void outsideArc_miss() {
+            // (1.1)²+(0)² = 1.21 > 1
+            assertFalse(calc.ifHits(1.1f, 0f, 2f));
+        }
+
+        @Test
+        @DisplayName("Угол дуги (0, -R/2) — попадание")
+        void bottomOfArc_hit() {
+            // (0)²+(1)² == 1
+            assertTrue(calc.ifHits(0f, -1f, 2f));
+        }
+
+        @Test
+        @DisplayName("Чуть ниже нижней точки дуги — промах")
+        void justBelowArc_miss() {
+            assertFalse(calc.ifHits(0f, -1.1f, 2f));
+        }
+
+        @Test
+        @DisplayName("Большой R=4: точка в пределах (1,-1) — попадание")
+        void largeR_inside_hit() {
+            // R=4 => (R/2)²=4; 1+1=2 <= 4
+            assertTrue(calc.ifHits(1f, -1f, 4f));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Треугольник: III квадрант (x <= 0, y <= 0)
+    // Условие: y >= -x/2 - R/2
+    // При R=2: y >= -x/2 - 1
+    // Вершины: (0,0), (-2,0), (0,-1) — нет, пересчитаем:
+    //   при x=0:  y >= -1  (нижняя граница y=-1)
+    //   при x=-2: y >= 0   (точка (-2, 0))
+    // -------------------------------------------------------------------------
+    @Nested
+    @DisplayName("Треугольник (x <= 0, y <= 0)")
+    class TriangleTests {
+
+        @Test
+        @DisplayName("Угол треугольника (0, 0) — попадание")
+        void cornerOrigin_hit() {
+            assertTrue(calc.ifHits(0f, 0f, 2f));
+        }
+
+        @Test
+        @DisplayName("Угол (-R, 0) = (-2, 0) — попадание (граница)")
+        void cornerLeft_hit() {
+            // y=0 >= -(-2)/2 - 1 = 1-1 = 0 — ровно на границе
+            assertTrue(calc.ifHits(-2f, 0f, 2f));
+        }
+
+        @Test
+        @DisplayName("Угол (0, -R/2) = (0,-1) — попадание (граница)")
+        void cornerBottom_hit() {
+            // y=-1 >= 0/2 - 1 = -1
+            assertTrue(calc.ifHits(0f, -1f, 2f));
+        }
+
+        @Test
+        @DisplayName("Внутри треугольника (-1, -0.2) — попадание")
+        void inside_hit() {
+            // y=-0.2 >= -(-1)/2 - 1 = 0.5-1 = -0.5
+            assertTrue(calc.ifHits(-1f, -0.2f, 2f));
+        }
+
+        @Test
+        @DisplayName("Ниже гипотенузы (-1, -0.9) — промах")
+        void belowHypotenuse_miss() {
+            // y=-0.9 >= -0.5? — нет
+            assertFalse(calc.ifHits(-1f, -0.9f, 2f));
+        }
+
+        @Test
+        @DisplayName("Левее треугольника (-3, 0) — промах")
+        void leftOfTriangle_miss() {
+            // x=-3 < -R=-2
+            assertFalse(calc.ifHits(-3f, 0f, 2f));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Прямоугольник: II квадрант (x <= 0, y >= 0)
+    // Условие: x >= -R  И  y <= R/2
+    // При R=2: x >= -2  И  y <= 1
+    // -------------------------------------------------------------------------
+    @Nested
+    @DisplayName("Прямоугольник (x <= 0, y >= 0)")
+    class RectangleTests {
+
+        @Test
+        @DisplayName("Внутри (-1, 0.5) — попадание")
+        void inside_hit() {
+            assertTrue(calc.ifHits(-1f, 0.5f, 2f));
+        }
+
+        @Test
+        @DisplayName("Левая граница (-2, 0.5) — попадание")
+        void leftBoundary_hit() {
+            assertTrue(calc.ifHits(-2f, 0.5f, 2f));
+        }
+
+        @Test
+        @DisplayName("Верхняя граница (-1, 1) — попадание")
+        void topBoundary_hit() {
+            assertTrue(calc.ifHits(-1f, 1f, 2f));
+        }
+
+        @Test
+        @DisplayName("Угол прямоугольника (-2, 1) — попадание")
+        void topLeftCorner_hit() {
+            assertTrue(calc.ifHits(-2f, 1f, 2f));
+        }
+
+        @Test
+        @DisplayName("Правее прямоугольника (0.1, 0.5) — промах (I квадрант)")
+        void rightOfRectangle_miss() {
+            // I квадрант с y>0 — не попадает ни в одну область
+            assertFalse(calc.ifHits(0.1f, 0.5f, 2f));
+        }
+
+        @Test
+        @DisplayName("Левее прямоугольника (-2.1, 0.5) — промах")
+        void leftOfRectangle_miss() {
+            assertFalse(calc.ifHits(-2.1f, 0.5f, 2f));
+        }
+
+        @Test
+        @DisplayName("Выше прямоугольника (-1, 1.1) — промах")
+        void aboveRectangle_miss() {
+            assertFalse(calc.ifHits(-1f, 1.1f, 2f));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // I квадрант (x > 0, y > 0) — всегда промах
+    // -------------------------------------------------------------------------
+    @Nested
+    @DisplayName("I квадрант (x > 0, y > 0) — всегда промах")
+    class FirstQuadrantTests {
+
+        @Test
+        @DisplayName("(1, 1) — промах")
+        void positiveXY_miss() {
+            assertFalse(calc.ifHits(1f, 1f, 2f));
+        }
+
+        @Test
+        @DisplayName("(0.1, 0.1) — промах")
+        void smallPositiveXY_miss() {
+            assertFalse(calc.ifHits(0.1f, 0.1f, 2f));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Граничные случаи
+    // -------------------------------------------------------------------------
+    @Nested
+    @DisplayName("Граничные случаи")
+    class EdgeCaseTests {
+
+        @Test
+        @DisplayName("R=0: начало координат — попадание")
+        void zeroR_origin_hit() {
+            // x=0, y=0, r=0: 0 <= 0 — true
+            assertTrue(calc.ifHits(0f, 0f, 0f));
+        }
+
+        @Test
+        @DisplayName("R=0: любая другая точка — промах")
+        void zeroR_otherPoint_miss() {
+            assertFalse(calc.ifHits(0f, -0.1f, 0f));
+        }
+
+        @Test
+        @DisplayName("Отрицательный R не ломает логику (x=0,y=0)")
+        void negativeR_origin() {
+            // (R/2)² = (-1)² / 4 = 0.25; 0 <= 0.25 — true
+            assertTrue(calc.ifHits(0f, 0f, -2f));
+        }
+
+        @Test
+        @DisplayName("Точка на оси X (1, 0) при R=2 — попадание")
+        void onPositiveXAxis_hit() {
+            assertTrue(calc.ifHits(1f, 0f, 2f));
+        }
+
+        @Test
+        @DisplayName("Точка на оси Y (0, 0.5) при R=2 — попадание (прямоугольник)")
+        void onPositiveYAxis_hit() {
+            assertTrue(calc.ifHits(0f, 0.5f, 2f));
+        }
+
+        @Test
+        @DisplayName("Точка (-2, -0.0001) — минимально под гипотенузой")
+        void justBelowHypotenuse_miss() {
+            // y=-0.0001 >= -(-2)/2-1 = 0? — нет
+            assertFalse(calc.ifHits(-2f, -0.0001f, 2f));
+        }
+    }
+}

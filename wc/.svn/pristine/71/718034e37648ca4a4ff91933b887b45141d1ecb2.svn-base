@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="JUnit Jupiter" tests="28" skipped="0" failures="0" errors="0" time="0.056" hostname="helios.cs.ifmo.ru" timestamp="2026-06-10T03:41:15">
+<properties>
+<property name="file.encoding" value="UTF-8"/>
+<property name="file.separator" value="/"/>
+<property name="https.protocols" value="TLSv1.2,TLSv1.3"/>
+<property name="java.class.path" value="/usr/local/share/gradle/lib/gradle-launcher-8.6.jar"/>
+<property name="java.class.version" value="61.0"/>
+<property name="java.home" value="/usr/local/openjdk17"/>
+<property name="java.io.tmpdir" value="/tmp/"/>
+<property name="java.library.path" value="/usr/java/packages/lib/amd64:/usr/lib:/usr/local/lib"/>
+<property name="java.net.preferIPv4Stack" value="true"/>
+<property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+<property name="java.runtime.version" value="17.0.12+7-1"/>
+<property name="java.specification.name" value="Java Platform API Specification"/>
+<property name="java.specification.vendor" value="Oracle Corporation"/>
+<property name="java.specification.version" value="17"/>
+<property name="java.vendor" value="OpenJDK BSD Porting Team"/>
+<property name="java.vendor.url" value="https://github.com/battleblow/jdk17u/"/>
+<property name="java.vendor.url.bug" value="https://bugs.freebsd.org/bugzilla/enter_bug.cgi?product=Ports%20%26%20Packages&amp;component=Individual%20Port(s)&amp;short_desc=java/openjdk17%3A%20"/>
+<property name="java.version" value="17.0.12"/>
+<property name="java.version.date" value="2024-07-16"/>
+<property name="java.vm.compressedOopsMode" value="Non-zero based"/>
+<property name="java.vm.info" value="mixed mode, sharing"/>
+<property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+<property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+<property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+<property name="java.vm.specification.version" value="17"/>
+<property name="java.vm.vendor" value="OpenJDK BSD Porting Team"/>
+<property name="java.vm.version" value="17.0.12+7-1"/>
+<property name="jdk.debug" value="release"/>
+<property name="jdk.tls.client.protocols" value="TLSv1.2,TLSv1.3"/>
+<property name="junit.docs.version" value="1.13.2"/>
+<property name="line.separator" value="&#10;"/>
+<property name="native.encoding" value="UTF-8"/>
+<property name="org.gradle.native" value="false"/>
+<property name="os.arch" value="amd64"/>
+<property name="os.name" value="FreeBSD"/>
+<property name="os.version" value="14.4-STABLE"/>
+<property name="path.separator" value=":"/>
+<property name="sun.arch.data.model" value="64"/>
+<property name="sun.boot.library.path" value="/usr/local/openjdk17/lib"/>
+<property name="sun.cpu.endian" value="little"/>
+<property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+<property name="sun.java.command" value="org.gradle.launcher.daemon.bootstrap.GradleDaemon 8.6"/>
+<property name="sun.java.launcher" value="SUN_STANDARD"/>
+<property name="sun.jnu.encoding" value="UTF-8"/>
+<property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+<property name="user.country" value=""/>
+<property name="user.dir" value="/home/studs/s468105/svn_lab3/wc"/>
+<property name="user.home" value="/home/studs/s468105"/>
+<property name="user.language" value="en"/>
+<property name="user.name" value="s468105"/>
+<property name="user.timezone" value="Europe/Moscow"/>
+<property name="user.variant" value=""/>
+</properties>
+<testcase name="cornerLeft_hit()" classname="app.lab03.process.MathematicalCalculationsTest$TriangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:TriangleTests]/[method:cornerLeft_hit()]
+display-name: Угол (-R, 0) = (-2, 0) — попадание (граница)
+]]></system-out>
+</testcase>
+<testcase name="cornerOrigin_hit()" classname="app.lab03.process.MathematicalCalculationsTest$TriangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:TriangleTests]/[method:cornerOrigin_hit()]
+display-name: Угол треугольника (0, 0) — попадание
+]]></system-out>
+</testcase>
+<testcase name="belowHypotenuse_miss()" classname="app.lab03.process.MathematicalCalculationsTest$TriangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:TriangleTests]/[method:belowHypotenuse_miss()]
+display-name: Ниже гипотенузы (-1, -0.9) — промах
+]]></system-out>
+</testcase>
+<testcase name="onPositiveXAxis_hit()" classname="app.lab03.process.MathematicalCalculationsTest$EdgeCaseTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:EdgeCaseTests]/[method:onPositiveXAxis_hit()]
+display-name: Точка на оси X (1, 0) при R=2 — попадание
+]]></system-out>
+</testcase>
+<testcase name="topBoundary_hit()" classname="app.lab03.process.MathematicalCalculationsTest$RectangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:RectangleTests]/[method:topBoundary_hit()]
+display-name: Верхняя граница (-1, 1) — попадание
+]]></system-out>
+</testcase>
+<testcase name="outsideArc_miss()" classname="app.lab03.process.MathematicalCalculationsTest$QuarterCircleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:QuarterCircleTests]/[method:outsideArc_miss()]
+display-name: Снаружи дуги — промах
+]]></system-out>
+</testcase>
+<testcase name="smallPositiveXY_miss()" classname="app.lab03.process.MathematicalCalculationsTest$FirstQuadrantTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:FirstQuadrantTests]/[method:smallPositiveXY_miss()]
+display-name: (0.1, 0.1) — промах
+]]></system-out>
+</testcase>
+<testcase name="aboveRectangle_miss()" classname="app.lab03.process.MathematicalCalculationsTest$RectangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:RectangleTests]/[method:aboveRectangle_miss()]
+display-name: Выше прямоугольника (-1, 1.1) — промах
+]]></system-out>
+</testcase>
+<testcase name="negativeR_origin()" classname="app.lab03.process.MathematicalCalculationsTest$EdgeCaseTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:EdgeCaseTests]/[method:negativeR_origin()]
+display-name: Отрицательный R не ломает логику (x=0,y=0)
+]]></system-out>
+</testcase>
+<testcase name="zeroR_otherPoint_miss()" classname="app.lab03.process.MathematicalCalculationsTest$EdgeCaseTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:EdgeCaseTests]/[method:zeroR_otherPoint_miss()]
+display-name: R=0: любая другая точка — промах
+]]></system-out>
+</testcase>
+<testcase name="rightOfRectangle_miss()" classname="app.lab03.process.MathematicalCalculationsTest$RectangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:RectangleTests]/[method:rightOfRectangle_miss()]
+display-name: Правее прямоугольника (0.1, 0.5) — промах (I квадрант)
+]]></system-out>
+</testcase>
+<testcase name="inside_hit()" classname="app.lab03.process.MathematicalCalculationsTest$RectangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:RectangleTests]/[method:inside_hit()]
+display-name: Внутри (-1, 0.5) — попадание
+]]></system-out>
+</testcase>
+<testcase name="topLeftCorner_hit()" classname="app.lab03.process.MathematicalCalculationsTest$RectangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:RectangleTests]/[method:topLeftCorner_hit()]
+display-name: Угол прямоугольника (-2, 1) — попадание
+]]></system-out>
+</testcase>
+<testcase name="leftOfTriangle_miss()" classname="app.lab03.process.MathematicalCalculationsTest$TriangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:TriangleTests]/[method:leftOfTriangle_miss()]
+display-name: Левее треугольника (-3, 0) — промах
+]]></system-out>
+</testcase>
+<testcase name="justBelowArc_miss()" classname="app.lab03.process.MathematicalCalculationsTest$QuarterCircleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:QuarterCircleTests]/[method:justBelowArc_miss()]
+display-name: Чуть ниже нижней точки дуги — промах
+]]></system-out>
+</testcase>
+<testcase name="positiveXY_miss()" classname="app.lab03.process.MathematicalCalculationsTest$FirstQuadrantTests" time="0.013">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:FirstQuadrantTests]/[method:positiveXY_miss()]
+display-name: (1, 1) — промах
+]]></system-out>
+</testcase>
+<testcase name="onPositiveYAxis_hit()" classname="app.lab03.process.MathematicalCalculationsTest$EdgeCaseTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:EdgeCaseTests]/[method:onPositiveYAxis_hit()]
+display-name: Точка на оси Y (0, 0.5) при R=2 — попадание (прямоугольник)
+]]></system-out>
+</testcase>
+<testcase name="onArcBoundary_hit()" classname="app.lab03.process.MathematicalCalculationsTest$QuarterCircleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:QuarterCircleTests]/[method:onArcBoundary_hit()]
+display-name: На границе дуги — попадание
+]]></system-out>
+</testcase>
+<testcase name="leftOfRectangle_miss()" classname="app.lab03.process.MathematicalCalculationsTest$RectangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:RectangleTests]/[method:leftOfRectangle_miss()]
+display-name: Левее прямоугольника (-2.1, 0.5) — промах
+]]></system-out>
+</testcase>
+<testcase name="zeroR_origin_hit()" classname="app.lab03.process.MathematicalCalculationsTest$EdgeCaseTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:EdgeCaseTests]/[method:zeroR_origin_hit()]
+display-name: R=0: начало координат — попадание
+]]></system-out>
+</testcase>
+<testcase name="origin_hit()" classname="app.lab03.process.MathematicalCalculationsTest$QuarterCircleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:QuarterCircleTests]/[method:origin_hit()]
+display-name: Центр — попадание
+]]></system-out>
+</testcase>
+<testcase name="bottomOfArc_hit()" classname="app.lab03.process.MathematicalCalculationsTest$QuarterCircleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:QuarterCircleTests]/[method:bottomOfArc_hit()]
+display-name: Угол дуги (0, -R/2) — попадание
+]]></system-out>
+</testcase>
+<testcase name="justBelowHypotenuse_miss()" classname="app.lab03.process.MathematicalCalculationsTest$EdgeCaseTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:EdgeCaseTests]/[method:justBelowHypotenuse_miss()]
+display-name: Точка (-2, -0.0001) — минимально под гипотенузой
+]]></system-out>
+</testcase>
+<testcase name="inside_hit()" classname="app.lab03.process.MathematicalCalculationsTest$TriangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:TriangleTests]/[method:inside_hit()]
+display-name: Внутри треугольника (-1, -0.2) — попадание
+]]></system-out>
+</testcase>
+<testcase name="cornerBottom_hit()" classname="app.lab03.process.MathematicalCalculationsTest$TriangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:TriangleTests]/[method:cornerBottom_hit()]
+display-name: Угол (0, -R/2) = (0,-1) — попадание (граница)
+]]></system-out>
+</testcase>
+<testcase name="leftBoundary_hit()" classname="app.lab03.process.MathematicalCalculationsTest$RectangleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:RectangleTests]/[method:leftBoundary_hit()]
+display-name: Левая граница (-2, 0.5) — попадание
+]]></system-out>
+</testcase>
+<testcase name="inside_hit()" classname="app.lab03.process.MathematicalCalculationsTest$QuarterCircleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:QuarterCircleTests]/[method:inside_hit()]
+display-name: Внутри — попадание
+]]></system-out>
+</testcase>
+<testcase name="largeR_inside_hit()" classname="app.lab03.process.MathematicalCalculationsTest$QuarterCircleTests" time="0">
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]/[class:app.lab03.process.MathematicalCalculationsTest]/[nested-class:QuarterCircleTests]/[method:largeR_inside_hit()]
+display-name: Большой R=4: точка в пределах (1,-1) — попадание
+]]></system-out>
+</testcase>
+<system-out><![CDATA[
+unique-id: [engine:junit-jupiter]
+display-name: JUnit Jupiter
+]]></system-out>
+</testsuite>

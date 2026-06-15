@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Main-Class: app.lab03.process.MathematicalCalculations
+Implementation-Title: lab03
+Implementation-Version: 1.0-SNAPSHOT
+Built-By: s468105
+Build-Jdk: 17.0.12
+Created-By: Gradle (custom build script)

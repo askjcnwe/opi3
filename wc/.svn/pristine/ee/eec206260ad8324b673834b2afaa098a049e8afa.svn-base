@@ -1,0 +1,66 @@
+# ============================================================
+#  gradle.properties — все переменные и константы проекта
+# ============================================================
+
+# --- Идентификация проекта ---
+project.group=app
+project.version=1.0-SNAPSHOT
+project.artifactId=lab03
+
+# --- Версии Java ---
+java.sourceCompatibility=17
+java.targetCompatibility=17
+java.encoding=UTF-8
+
+# --- Директории ---
+dir.src.main=src/main/java
+dir.src.test=src/test/java
+dir.resources=src/main/resources
+dir.webapp=src/main/webapp
+dir.build=build
+dir.classes=build/classes/main
+dir.classes.test=build/classes/test
+dir.libs=build/libs
+dir.docs=build/docs/javadoc
+dir.reports=build/reports/tests
+dir.tmp=build/tmp
+
+# --- Имена артефактов ---
+jar.name=lab03
+jar.mainClass=app.lab03.process.MathematicalCalculations
+
+# --- Версии зависимостей ---
+version.junit=5.13.2
+version.junit.launcher=1.13.2
+version.jakartaee=11.0.0
+version.cdi=4.0.1
+version.validation=3.0.2
+version.ejb=4.0.1
+version.faces=3.0.0
+version.servlet=6.0.0
+version.persistence=3.1.0
+version.json=2.1.1
+version.jsonbind=3.0.0
+version.lombok=1.18.42
+version.logback=1.5.19
+version.primefaces=13.0.0
+version.fontawesome=5.12.0
+version.rewrite=10.0.2.Final
+version.gson=2.12.1
+version.hibernate=6.2.6.Final
+
+# --- Настройки для цели alt (замена имён) ---
+alt.oldClassName=MathematicalCalculations
+alt.newClassName=AreaValidator
+alt.oldMethodName=ifHits
+alt.newMethodName=checkPoint
+alt.jar.name=lab03-alt
+
+# --- Настройки музыки (цель music) ---
+# Укажите путь к аудиофайлу или оставьте пустым для системного сигнала
+music.file=
+
+# --- Настройки SVN (цель report) ---
+svn.url=file:///opt/svn_thing/repo/trunk
+svn.username=a
+svn.password=123
